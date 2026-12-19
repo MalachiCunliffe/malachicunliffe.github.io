@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trip itinerary – South Island road trip</title>
+    <link rel="icon" href="assets/charging/chargenet.svg" />
+    <link rel="stylesheet" href="css/itinerary.css" />
+    <link rel="stylesheet" href="css/trip.css" />
+  </head>
+  <body>
+    <header class="guide-header">
+      <div class="guide-header-inner">
+        <nav class="guide-nav" aria-label="Trip pages">
+          <a class="guide-brand" href="./">South Island trip</a>
+          <div class="guide-links">
+            <a href="./">Today</a>
+            <a href="#all-days" aria-current="page">All days</a>
+            <a href="map.html">Map</a>
+            <a href="stays.html">Stays</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <header class="trip-hero">
+        <h1>South Island road trip</h1>
+        <p id="trip-dates" class="muted"></p>
+        <p>Town-level overnights and the planned driving for each day. Distances exclude ferries, charging and stops.</p>
+        <dl class="trip-totals">
+          <div><dt>Trip days</dt><dd id="total-days"></dd></div>
+          <div><dt>Road distance</dt><dd id="total-km"></dd></div>
+          <div><dt>Driving time</dt><dd id="total-time"></dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="daily-plan">
+        <h2 id="daily-plan">Day-by-day itinerary</h2>
+        <p id="drive-note" class="muted">Driving estimates exclude ferries, charging, sightseeing and breaks.</p>
+        <noscript><p>Enable JavaScript to see the day-by-day itinerary.</p></noscript>
+        <div class="table-card">
+          <table aria-labelledby="daily-plan" aria-describedby="drive-note">
+            <thead>
+              <tr><th scope="col">Day</th><th scope="col">Route &amp; overnight</th><th scope="col">Driving</th></tr>
+            </thead>
+            <tbody id="trip-days"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="base-checks">
+        <h2 id="base-checks">Driving notes</h2>
+        <p class="muted">Days where a shorter route is worth considering.</p>
+        <ul class="base-checks" id="trip-base-checks"></ul>
+        <a class="stays-action" href="stays.html">Town overnight overview →</a>
+      </section>
+    </main>
+
+    <script type="module" src="js/itinerary.js"></script>
+  </body>
+</html>

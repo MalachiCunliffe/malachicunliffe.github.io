@@ -1,3 +1,6 @@
+# Scraper raw cache for the public South Island guide
+south-island/data/cache/
+
 # Logs
 logs
 *.log

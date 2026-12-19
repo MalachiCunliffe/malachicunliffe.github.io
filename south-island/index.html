@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f6f5" />
+    <meta name="description" content="A public day-by-day guide to a South Island EV road trip, with town-level overnights and saved charger data." />
+    <link rel="icon" href="assets/charging/chargenet.svg" />
+    <title>Daily trip guide · South Island road trip</title>
+    <link rel="stylesheet" href="css/daily-guide.css" />
+    <link rel="stylesheet" href="css/trip.css" />
+    <script type="module" src="js/daily-guide.js"></script>
+  </head>
+  <body>
+    <header class="guide-header">
+      <div class="guide-header-inner">
+        <nav class="guide-nav" aria-label="Trip pages">
+          <a class="guide-brand" href="./">South Island trip</a>
+          <div class="guide-links">
+            <a href="#today" aria-current="page">Today</a>
+            <a href="#all-days">All days</a>
+            <a href="map.html">Map</a>
+            <a href="stays.html">Stays</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="guide-main">
+      <section id="today" aria-labelledby="day-title">
+        <div class="day-controls" aria-label="Choose a trip day">
+          <button id="previous-day" type="button" aria-label="Previous day">Previous</button>
+          <label>
+            <span class="sr-only">Choose day</span>
+            <select id="day-select" class="day-select"></select>
+          </label>
+          <button id="next-day" type="button" aria-label="Next day">Next</button>
+        </div>
+        <h1 id="day-title" aria-live="polite"></h1>
+        <p class="day-counter"><span id="day-number"></span></p>
+        <p id="day-plan" class="day-plan"></p>
+        <div id="drive-summary" class="drive-summary" aria-label="Driving estimate"></div>
+        <div id="day-focus" class="day-focus"></div>
+        <div id="route-notes" class="route-notes"></div>
+
+        <div class="stop-heading">
+          <h2 class="section-heading">Stops along the way</h2>
+          <label class="charging-toggle">
+            <input id="show-chargers" type="checkbox" aria-controls="stop-timeline" />
+            Show charging options
+          </label>
+        </div>
+        <label id="charging-route-choice" class="charging-route-choice" hidden>
+          Route for charging options
+          <select id="charging-outing">
+            <option value="queenstown">Queenstown return</option>
+            <option value="glenorchy">Glenorchy via Queenstown</option>
+            <option value="arrowtown">Arrowtown via Queenstown</option>
+          </select>
+        </label>
+        <p id="charging-scope" class="charging-scope" hidden></p>
+        <div id="charging-feedback" class="charging-feedback" hidden>
+          <p id="charging-status" role="status" aria-live="polite"></p>
+          <button id="charging-retry" type="button" hidden>Try again</button>
+        </div>
+        <ol id="stop-timeline" class="timeline"></ol>
+      </section>
+
+      <section id="all-days" aria-labelledby="all-days-heading">
+        <h2 id="all-days-heading" class="section-heading">All 13 days</h2>
+        <p class="all-days-intro">Choose any date to open its route, stops and overnight details.</p>
+        <p><a href="itinerary.html">View the full itinerary and driving table</a></p>
+        <ol id="all-days-list" class="all-days-list"></ol>
+      </section>
+
+      <p class="online-note">The day plan and saved charger snapshot work offline after this page has loaded once. Map tiles and external directions need a connection. Charger status is not live. Recheck road conditions, opening hours and charger availability before you go.</p>
+      <p class="offline-status" role="status" aria-live="polite">
+        <span id="offline-status">Checking offline availability…</span>
+        <button id="offline-retry" class="offline-retry" type="button" hidden>Try again</button>
+      </p>
+    </main>
+    <noscript><p class="guide-main">Enable JavaScript to open the day-by-day trip guide.</p></noscript>
+    <script>
+      document.querySelectorAll('.guide-nav a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('.guide-nav a[aria-current="page"]').forEach((item) => item.removeAttribute('aria-current'));
+          link.setAttribute('aria-current', 'page');
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,114 @@
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/source-sans-3-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/source-sans-3-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --guide-bg: #f3f6f5;
+  --guide-surface: #fff;
+  --guide-border: #dce5e2;
+  --guide-text: #182b28;
+  --guide-muted: #4b625d;
+  --guide-accent: #136653;
+  --guide-soft: #e7f3ed;
+  --guide-display: "Source Sans 3", sans-serif;
+  --bg: var(--guide-bg);
+  --card: var(--guide-surface);
+  --panel: var(--guide-bg);
+  --border: var(--guide-border);
+  --text: var(--guide-text);
+  --muted: var(--guide-muted);
+  --accent: var(--guide-accent);
+  --soft: var(--guide-soft);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color: var(--guide-text);
+  background: var(--guide-bg);
+}
+
+body { line-height: 1.5; }
+button, input, select { font: inherit; }
+input { accent-color: var(--guide-accent); }
+h1, h2, h3 { font-family: var(--guide-display); }
+a { text-underline-offset: 0.18em; }
+
+:focus-visible {
+  outline: 3px solid #17785f;
+  outline-offset: 3px;
+}
+
+::selection { color: #fff; background: var(--guide-accent); }
+html { scrollbar-color: #b5d3c7 var(--guide-bg); }
+
+.guide-header {
+  background: var(--guide-surface);
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.guide-header-inner {
+  width: min(100% - 2rem, 52rem);
+  margin-inline: auto;
+}
+
+.guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 3.5rem;
+  padding-block: 0.4rem;
+}
+
+.guide-brand {
+  margin-inline-end: auto;
+  color: var(--guide-text);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.guide-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.5rem;
+  color: var(--guide-accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.guide-links a:hover,
+.guide-links a[aria-current="page"] { background: var(--guide-soft); }
+
+.map-page { flex-direction: column; }
+.map-page > .guide-header { flex: 0 0 auto; }
+.map-workspace { display: flex; flex: 1; min-height: 0; }
+.map-page .app-header { background: var(--guide-surface); }
+.map-page .app-header h1 { font-size: 1.25rem; }
+.map-page .tabs { background: var(--guide-surface); }
+
+@media (max-width: 800px) {
+  .map-workspace { flex-direction: column-reverse; }
+}

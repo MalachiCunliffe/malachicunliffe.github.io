@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>South Island EV Road Trip · charger map</title>
+    <link rel="icon" href="assets/charging/chargenet.svg" />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/trip.css" />
+  </head>
+  <body class="map-page">
+    <header class="guide-header">
+      <div class="guide-header-inner">
+        <nav class="guide-nav" aria-label="Trip pages">
+          <a class="guide-brand" href="./">South Island trip</a>
+          <div class="guide-links">
+            <a href="./">Today</a>
+            <a href="#all-days">All days</a>
+            <a href="map.html" aria-current="page">Map</a>
+            <a href="stays.html">Stays</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <div class="map-workspace">
+    <aside id="sidebar">
+      <header class="app-header">
+        <h1>Charger map &amp; planner</h1>
+        <div class="data-status">
+          <span id="data-status">Loading charger data…</span>
+          <button id="refresh-btn" class="link-btn" hidden>Refresh data</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="chargers" role="tab">Chargers</button>
+        <button class="tab" data-tab="routes" role="tab">Route overview</button>
+        <button class="tab" data-tab="trip" role="tab">Trip planner</button>
+      </nav>
+
+      <fieldset class="map-filters">
+        <legend>Map layers</legend>
+        <label><input id="f-show-chargers" type="checkbox" checked /> CCS chargers</label>
+        <label hidden><input id="f-show-accommodation" type="checkbox" /> Accommodation</label>
+        <label><input id="f-show-activities" type="checkbox" checked /> Optional activities</label>
+        <label><input id="f-show-journey" type="checkbox" checked /> Journey roads and stops</label>
+        <label class="accommodation-map-stay">Activity day
+          <select id="f-activity-day" aria-label="Activity day"></select>
+        </label>
+        <label class="accommodation-map-stay" hidden>Accommodation stay
+          <select id="f-accommodation-stay" aria-label="Accommodation stay"></select>
+        </label>
+        <button id="fit-accommodation" type="button" hidden>Fit accommodation on map</button>
+        <button id="fit-journey" type="button">Fit journey on map</button>
+        <button id="retry-journey" type="button" hidden>Retry road routes</button>
+        <span id="journey-map-status" class="small" role="status"></span>
+        <span id="accommodation-map-status" class="small" role="status" hidden></span>
+        <p class="small"><strong>Route overview</strong> shows the published December itinerary. Town names and public charger pins are not the same thing. Ferries are gaps between the road sections. A marks an optional activity. Pins are approximate.</p>
+      </fieldset>
+
+      <section id="tab-routes" class="tab-panel">
+        <h2>18–30 December trip</h2>
+        <p class="small">A quick daily drive and base check. Tap a day to find its overnight on the map. Times exclude ferries, activities, charging, breaks and traffic delays.</p>
+        <details open>
+          <summary>Points of interest</summary>
+          <p class="small">Tap a place to locate it. Unscheduled places may require a detour. Filter activity pins above by day or show all.</p>
+          <ul id="featured-activities" class="featured-activities"></ul>
+        </details>
+        <ol id="route-days" class="route-days"></ol>
+        <p class="small">This is the published itinerary. The roads are precomputed. Ferry crossings are not drawn.</p>
+      </section>
+
+      <section id="tab-chargers" class="tab-panel active">
+        <div class="filters">
+          <div class="row">
+            <label>Area
+              <select id="f-island">
+                <option value="all">All of New Zealand</option>
+                <option value="south">South Island (+ Stewart Is.)</option>
+              </select>
+            </label>
+            <label>Search
+              <input id="f-search" type="search" placeholder="Name, town, network…" />
+            </label>
+          </div>
+          <label class="range">Min power <output id="f-minkw-out">0 kW</output>
+            <input id="f-minkw" type="range" min="0" max="250" step="5" value="0" />
+          </label>
+          <fieldset>
+            <legend>Status</legend>
+            <label><input type="checkbox" data-status="operational" checked /> Working</label>
+            <label><input type="checkbox" data-status="partial" checked /> Partly working</label>
+            <label><input type="checkbox" data-status="unknown" checked /> Unknown</label>
+            <label><input type="checkbox" data-status="down" checked /> Faulty / closed</label>
+            <label><input type="checkbox" data-status="planned" /> Planned / coming soon</label>
+          </fieldset>
+          <fieldset>
+            <legend>Networks <span class="hint">(also used by the trip planner)</span></legend>
+            <div id="f-networks" class="networks"></div>
+          </fieldset>
+        </div>
+        <div id="charger-stats" class="stats"></div>
+        <ul id="charger-list" class="charger-list"></ul>
+      </section>
+
+      <section id="tab-trip" class="tab-panel">
+        <details open class="journey">
+          <summary>Full journey &amp; ferry dates</summary>
+          <p class="small"><strong>Published itinerary:</strong> leave Auckland on 18 December evening, overnight in Taupō, Picton, Hokitika, Haast and Kingston, visit Aoraki / Mount Cook before Geraldine, then Christchurch and Blenheim before the return ferry. There is no Milford drive. The 20 December ferry reaches Picton around midnight.</p>
+          <button id="load-final-itinerary" type="button">Load default itinerary (18–30 December)</button>
+          <p class="small">Enter dates as DD/MM/YYYY.</p>
+          <div class="grid2">
+            <label>Auckland departure
+              <input id="j-departure" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+            <label>Nights in Taupō
+              <input id="j-nights" type="number" min="0" max="30" step="1" />
+            </label>
+            <label>Wellington ferry departure
+              <input id="j-outbound" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+            <label>Picton arrival
+              <input id="j-picton" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+            <label>Picton return ferry departure
+              <input id="j-return" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+            <label>Wellington ferry arrival
+              <input id="j-wellington" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+            <label>Return to Auckland
+              <input id="j-auckland" class="nz-date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" />
+            </label>
+          </div>
+          <div id="journey-errors" class="journey-errors" role="alert"></div>
+          <ol id="journey-timeline" class="journey-timeline"></ol>
+          <p class="small">Ferry times are a planning snapshot. This page does not check live timetables. Terminal pins are approximate public locations.</p>
+          <div class="journey-stages">
+            <button type="button" data-stage="outbound">Plan Auckland → Wellington</button>
+            <button type="button" data-stage="south">Plan South Island loop</button>
+            <button type="button" data-stage="return">Plan Wellington → Auckland</button>
+          </div>
+          <p class="small">Each road section is shown separately. The ferry is not part of the driving line. Optional CCS chargers for each day are on the daily guide.</p>
+          <p id="journey-stage" class="small"></p>
+        </details>
+        <details>
+          <summary>Itinerary and ferries</summary>
+          <p class="small">Driving estimates exclude charging and walks. Overnight stops are towns, not specific places to sleep. See the Stays page for charging notes.</p>
+          <ol id="final-itinerary" class="journey-timeline"></ol>
+          <h3>Ferry crossings</h3>
+          <div id="ferry-research" class="small"></div>
+          <div hidden>
+          <p id="research-checked" class="small"></p>
+          <p id="ensuite-budget" class="small"></p>
+          <button id="select-ensuites" type="button">Unused</button>
+          <div id="accommodation-options"></div>
+          <details id="accommodation-leads" class="small"></details>
+          <p id="accommodation-total" class="small" aria-live="polite"></p>
+          </div>
+        </details>
+        <details open>
+          <summary>Vehicle &amp; battery</summary>
+          <div class="grid2">
+            <label class="span2">Vehicle
+              <select id="s-vehicle"></select>
+            </label>
+            <label>Consumption (Wh/km @100 km/h)
+              <input id="s-whperkm" type="number" min="100" max="300" step="5" />
+            </label>
+            <label>Conditions
+              <select id="s-conditions">
+                <option value="0.92">Mild, calm, summer</option>
+                <option value="1" selected>Typical</option>
+                <option value="1.12">Cold / wet</option>
+                <option value="1.25">Winter, headwind or roof box</option>
+              </select>
+            </label>
+            <label>Passengers + luggage (kg)
+              <input id="s-payload" type="number" min="0" max="800" step="25" />
+            </label>
+            <label>Start charge (%)
+              <input id="s-startsoc" type="number" min="5" max="100" step="5" />
+            </label>
+            <label>Reserve at chargers (%)
+              <input id="s-reserve" type="number" min="0" max="40" step="1" />
+            </label>
+            <label>Arrive at destination (%)
+              <input id="s-arrival" type="number" min="0" max="80" step="1" />
+            </label>
+            <label>Max DC charge (%)
+              <input id="s-maxcharge" type="number" min="50" max="100" step="5" />
+            </label>
+          </div>
+        </details>
+        <details>
+          <summary>Planning options</summary>
+          <div class="grid2">
+            <label>Min charger power (kW)
+              <input id="s-minkw" type="number" min="0" max="350" step="5" />
+            </label>
+            <label>Max detour off route (km)
+              <input id="s-detour" type="number" min="0.2" max="15" step="0.5" />
+            </label>
+            <label>Assume kW when unknown
+              <input id="s-unknownkw" type="number" min="7" max="350" step="5" />
+            </label>
+            <label>Minutes lost per stop
+              <input id="s-overhead" type="number" min="0" max="30" step="1" />
+            </label>
+            <label class="check span2"><input id="s-includedown" type="checkbox" /> Use chargers currently reported faulty</label>
+            <label class="check span2"><input id="s-includeplanned" type="checkbox" /> Use planned / coming-soon chargers</label>
+          </div>
+        </details>
+
+        <div class="stops-header">
+          <h2>Published stops</h2>
+          <select id="example-trips" hidden>
+            <option value="">Published route</option>
+          </select>
+        </div>
+        <p class="small">These are the precomputed stops for the selected road section. Place search, map clicks and live charging plans are turned off in this static guide.</p>
+        <ol id="stops" class="stops"></ol>
+        <div class="add-stop" hidden>
+          <form id="geocode-form">
+            <input id="geocode-q" type="search" placeholder="Add a place" autocomplete="off" />
+            <button type="submit">Search</button>
+          </form>
+          <ul id="geocode-results" class="geocode-results"></ul>
+          <div class="row">
+            <button id="click-add" class="toggle" aria-pressed="false" type="button">Add stops</button>
+            <button id="clear-stops" class="link-btn" type="button">Clear</button>
+          </div>
+        </div>
+        <button id="plan-btn" class="primary" hidden type="button">Plan charging stops</button>
+        <div id="plan-status" class="plan-status"></div>
+        <div id="plan-result"></div>
+      </section>
+    </aside>
+
+    <main id="map-wrap">
+      <div id="map"></div>
+      <div id="legend" class="legend"></div>
+      <div id="profile" class="profile" hidden>
+        <div class="profile-head">
+          <strong>Battery &amp; elevation profile</strong>
+          <span id="profile-readout"></span>
+          <button id="profile-close" class="link-btn" title="Hide">✕</button>
+        </div>
+        <svg id="profile-svg" preserveAspectRatio="none"></svg>
+      </div>
+    </main>
+    </div>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
