@@ -1,0 +1,125 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+
+.page {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding-inline: clamp(0.75rem, 3vw, 2rem);
+}
+
+main.page { padding-block: 1.25rem 3rem; }
+
+.trip-hero {
+  padding-block: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.trip-hero p { margin: 0; }
+.trip-hero h1 {
+  margin: 0.2rem 0 0.45rem;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+.trip-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 35rem;
+  margin: 1.2rem 0 0;
+}
+
+.trip-totals div {
+  padding: 0.55rem clamp(0.5rem, 2vw, 1rem);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--soft);
+}
+
+.trip-totals dt { font-size: 0.78rem; }
+.trip-totals dd {
+  margin: 0;
+  font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+  font-weight: 700;
+}
+
+h2 { margin: 1.65rem 0 0.25rem; }
+section > p { margin: 0 0 0.9rem; }
+
+.table-card {
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: var(--card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+}
+
+thead { background: var(--soft); }
+tbody tr + tr { border-top: 1px solid var(--border); }
+tbody tr:target,
+.base-checks li:target { background: var(--soft); }
+
+time { white-space: nowrap; }
+.day-weekday,
+.overnight,
+.drive span { display: block; }
+
+.day-weekday { font-size: 0.86em; font-weight: 400; }
+.overnight { margin-top: 0.25rem; }
+.drive {
+  width: 1%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+details, .base-link {
+  margin-top: 0.3rem;
+  font-size: 0.88em;
+}
+
+summary { color: var(--accent); cursor: pointer; }
+details p { margin: 0.2rem 0 0; color: var(--muted); }
+.base-link { display: inline-block; }
+
+.base-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.base-checks li {
+  padding: 0.9rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.base-checks h3, .base-checks p { margin: 0; }
+.base-checks p { margin-top: 0.3rem; }
+.stays-action { font-weight: 650; }
+
+@media (max-width: 38rem) {
+  table { font-size: 0.875rem; }
+  th, td { padding: 0.65rem 0.45rem; }
+}
