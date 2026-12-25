@@ -9,6 +9,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -1039,23 +1043,278 @@ h3.section {
   fill: var(--muted);
 }
 
+.sheet-handle,
+.map-toolbar,
+.legend-toggle,
+.place-card {
+  display: none;
+}
+
 @media (max-width: 800px) {
-  .legend .small {
-    display: none;
+  html:has(body.map-page),
+  body.map-page {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
-  .profile {
-    height: 150px;
+
+  body.map-page {
+    --sheet-offset: 118px;
   }
-  body {
-    flex-direction: column-reverse;
+
+  .map-page .map-workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
-  #sidebar {
+
+  .map-page #map-wrap {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    width: 100%;
+  }
+
+  .map-page #sidebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 800;
     width: 100%;
     min-width: 0;
-    height: 55%;
+    height: 118px;
+    max-height: calc(100% - 8px);
+    overflow: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--guide-surface, #fff);
   }
-  #map-wrap {
-    height: 45%;
+
+  .map-page #sidebar.is-dragging {
+    transition: none;
+  }
+
+  .map-page #sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px 4px;
+    border: 0;
+    background: var(--guide-surface, #fff);
+    color: var(--text);
+    font-weight: 650;
+    cursor: grab;
+    touch-action: none;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  .sheet-grabber {
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: #94a3b8;
+  }
+
+  .sheet-handle-label {
+    font-size: 13px;
+  }
+
+  .map-page[data-sheet="collapsed"] #sidebar {
+    overflow: hidden;
+  }
+
+  .map-page[data-sheet="collapsed"] .app-header,
+  .map-page[data-sheet="collapsed"] .map-filters,
+  .map-page[data-sheet="collapsed"] .tab-panel {
+    display: none;
+  }
+
+  .map-toolbar {
+    display: flex;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 650;
+    gap: 8px;
+  }
+
+  .map-toolbar button,
+  .legend-toggle,
+  .place-card-head button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--text);
+    font-weight: 650;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  .legend-toggle {
+    display: none;
+  }
+
+  .legend {
+    display: none;
+    right: 10px;
+    left: 10px;
+    bottom: calc(var(--sheet-offset) + 10px);
+    max-width: none;
+    max-height: 38%;
+    overflow: auto;
+  }
+
+  .legend.is-open {
+    display: block;
+  }
+
+  .legend .small {
+    display: flex;
+  }
+
+  .place-card {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--sheet-offset) + 8px);
+    z-index: 900;
+    max-height: min(42%, 320px);
+    overflow: hidden;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  }
+
+  .place-card[hidden] {
+    display: none !important;
+  }
+
+  .place-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px 0 14px;
+  }
+
+  .place-card-body {
+    overflow: auto;
+    padding: 4px 14px 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .place-card .charger-popup,
+  .place-card table {
+    width: 100%;
+  }
+
+  .place-card th {
+    white-space: normal;
+  }
+
+  .leaflet-popup {
+    display: none !important;
+  }
+
+  .leaflet-touch .leaflet-bar a,
+  .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+  }
+
+  .leaflet-top {
+    top: 8px;
+  }
+
+  .tab,
+  .map-filters button,
+  .map-filters select,
+  .filters select,
+  .filters input[type='search'],
+  .filters input[type='range'],
+  .route-days button,
+  .featured-activities button,
+  .journey-stages button,
+  button.primary,
+  button.toggle {
+    min-height: 44px;
+  }
+
+  .tab {
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+
+  .map-filters label,
+  .filters fieldset label,
+  .networks label {
+    min-height: 44px;
+    padding: 6px 0;
+  }
+
+  .map-filters input[type='checkbox'],
+  .filters input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .charger-list li {
+    min-height: 48px;
+    padding: 10px 6px;
+  }
+
+  .charger-list .name,
+  .charger-list .meta {
+    white-space: normal;
+  }
+
+  .profile {
+    height: 150px;
+    bottom: calc(var(--sheet-offset) + 8px);
+  }
+
+  #map-wrap:has(.profile:not([hidden])) .legend {
+    bottom: calc(var(--sheet-offset) + 168px);
+  }
+
+  #map-wrap:has(.profile:not([hidden])) .leaflet-bottom {
+    bottom: calc(var(--sheet-offset) + 160px);
+  }
+
+  .leaflet-bottom {
+    bottom: calc(var(--sheet-offset) + 4px);
+  }
+
+  .activity-marker,
+  .night-circle {
+    min-width: 32px;
+    min-height: 32px;
   }
 }
 

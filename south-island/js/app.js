@@ -3,6 +3,7 @@ import { DEFAULT_JOURNEY, calculateJourney, formatJourneyDate, parseNZDate, vali
 import { JOURNEY_STAGES, updateSavedSouthStops, ITINERARY, ACTIVITIES, ACCOMMODATION, ACCOMMODATION_LEADS, ACCOMMODATION_BANDS, accommodationBand, accommodationNeedsApproval, accommodationSelectionPrompts, accommodationMapProperties, accommodationMapPrice, availableAccommodationOptions, compareAccommodation, preferredEnsuites, googleMapsUrl, FERRIES, FERRY_OPERATORS, FERRY_GUIDANCE, RETURN_UPGRADES, RESEARCH_CHECKED } from './trip.js';
 import { overnightGroups } from './route-overview.js';
 import { loadChargersData, loadRoadGeometry } from './static-data.js';
+import { initMobileMapUi, mobileFitOptions, popupLayoutOptions } from './map-mobile.js';
 
 /* global L */
 
@@ -175,7 +176,10 @@ const state = {
 // ---------- map ----------
 
 const map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([-43.6, 170.8], 7);
+const mobileMapUi = initMobileMapUi({ map });
 let mapFocusRevision = 0;
+const popupOpts = (opts = {}) => popupLayoutOptions({ maxWidth: 340, minWidth: 260, ...opts });
+const fitMapBounds = (bounds, extra = {}) => map.fitBounds(bounds, mobileFitOptions(extra));
 map.on('movestart', () => { mapFocusRevision++; });
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 18,
@@ -285,7 +289,7 @@ function markerFor(c) {
   if (!m) {
     m = L.circleMarker([c.lat, c.lng], markerStyle(c));
     m.bindTooltip(`${esc(c.name)} · ${fmtKw(c)}`, { direction: 'top', offset: [0, -6] });
-    m.bindPopup(() => popupHtml(c), { maxWidth: 340, minWidth: 260 });
+    m.bindPopup(() => popupHtml(c), popupOpts());
     state.markers.set(c.id, m);
   }
   return m;
@@ -371,7 +375,7 @@ function renderMapLayers() {
         alt: label,
         zIndexOffset: 1800,
       }).bindTooltip(esc(label), { direction: 'top', offset: [0, -12] })
-        .bindPopup(() => accommodationPopupHtml(property), { maxWidth: 360, minWidth: 260, maxHeight: 360 })
+        .bindPopup(() => accommodationPopupHtml(property), popupOpts({ maxWidth: 360, maxHeight: 360 }))
         .addTo(accommodationLayer);
       marker.getElement().setAttribute('aria-label', label);
       state.accommodationMarkers.set(property.id, marker);
@@ -398,7 +402,7 @@ function renderMapLayers() {
           <p>Optional · ${dates.length ? `suggested ${dates.map((date) => esc(formatJourneyDate(date))).join(' or ')}` : 'unscheduled'}</p>
           <p>${esc(activity.description)}</p>
           ${activity.url ? `<p><a href="${esc(activity.url)}" target="_blank" rel="noopener">Activity details</a></p>` : ''}
-          <p class="small">Approximate location, not necessarily the entrance or parking. Not automatically added to your route.</p></div>`, { maxWidth: 360 })
+          <p class="small">Approximate location, not necessarily the entrance or parking. Not automatically added to your route.</p></div>`, popupOpts({ maxWidth: 360, minWidth: 220 }))
         .addTo(activityLayer);
       marker.getElement().setAttribute('aria-label', activity.name);
       state.activityMarkers.set(index, marker);
@@ -408,7 +412,7 @@ function renderMapLayers() {
 
 function fitAccommodation() {
   const points = [...state.accommodationMarkers.values()].map((marker) => marker.getLatLng());
-  if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 13 });
+  if (points.length) fitMapBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 13 });
 }
 
 function bindMapFilters() {
@@ -725,7 +729,7 @@ async function setRouteOverview(show) {
 }
 
 function fitJourney() {
-  if (journeyBounds.length) map.fitBounds(L.latLngBounds(journeyBounds), { padding: [40, 40], animate: false });
+  if (journeyBounds.length) fitMapBounds(L.latLngBounds(journeyBounds), { padding: [40, 40], animate: false });
 }
 
 async function refreshJourneyMap() {
@@ -764,7 +768,7 @@ async function refreshJourneyMap() {
       const marker = L.marker([group.lat, group.lng], { icon, title: label, alt: label, zIndexOffset: 2200 })
         .bindPopup(`<strong>${esc(group.name)}</strong>${group.days.map((day) =>
           `<p><strong>${esc(formatJourneyDate(day.date))}</strong> · ${esc(day.overnight)}<br>${esc(day.plan)}<br>${esc(driveSummary(day))}</p>`).join('')}
-          <span class="small">Approximate overnight location; not a booking.</span>`)
+          <span class="small">Approximate overnight location; not a booking.</span>`, popupOpts({ minWidth: 200 }))
         .addTo(journeyLayer);
       overnightMarkers.set(group.id, marker);
       journeyBounds.push([group.lat, group.lng]);
@@ -801,7 +805,7 @@ async function refreshJourneyMap() {
       L.circleMarker([stop.lat, stop.lng], {
         renderer: canvas, radius: 5, color: '#fff', weight: 2, fillColor: colours[section.id], fillOpacity: 1,
       }).bindTooltip(esc(stop.name))
-        .bindPopup(`<strong>${esc(stop.name)}</strong><br>${esc(section.label)}${stop.visitDate ? `<br>Target visit: ${esc(formatJourneyDate(stop.visitDate))}` : ''}<br><span class="small">Approximate stop; not a booking.</span>`)
+        .bindPopup(`<strong>${esc(stop.name)}</strong><br>${esc(section.label)}${stop.visitDate ? `<br>Target visit: ${esc(formatJourneyDate(stop.visitDate))}` : ''}<br><span class="small">Approximate stop; not a booking.</span>`, popupOpts({ minWidth: 180 }))
         .addTo(journeyLayer);
     });
   });
@@ -974,7 +978,7 @@ function bindJourney() {
       state.stops = (state.journeyRoutes[stage] ?? JOURNEY_STAGES[stage].stops).map((s) => ({ ...s }));
       stopsChanged();
       renderJourney();
-      map.fitBounds(L.latLngBounds(state.stops.map((s) => [s.lat, s.lng])), { padding: [40, 40] });
+      fitMapBounds(L.latLngBounds(state.stops.map((s) => [s.lat, s.lng])), { padding: [40, 40] });
     });
   });
   renderJourney();
@@ -1184,7 +1188,7 @@ function bindTripResearch() {
       input.setCustomValidity('');
     }
     stopsChanged();
-    map.fitBounds(L.latLngBounds(state.stops.map((s) => [s.lat, s.lng])), { padding: [40, 40] });
+    fitMapBounds(L.latLngBounds(state.stops.map((s) => [s.lat, s.lng])), { padding: [40, 40] });
     setPlanStatus('Default itinerary loaded and saved. Select a road section and plan charging.');
   });
   renderTripResearch();
@@ -1256,7 +1260,7 @@ function replan() {
 }
 
 function fitRoute() {
-  if (state.route?.geometry?.length) map.fitBounds(L.latLngBounds(state.route.geometry), { padding: [30, 30] });
+  if (state.route?.geometry?.length) fitMapBounds(L.latLngBounds(state.route.geometry), { padding: [30, 30] });
 }
 
 function sampleAtKm(km) {
@@ -1605,6 +1609,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    map.invalidateSize();
     if (!$('#profile').hidden) drawProfile();
   }, 150);
 });
@@ -1640,7 +1645,8 @@ const initialStops = state.filters.showJourney
   ? Object.entries(JOURNEY_STAGES).flatMap(([id, stage]) =>
     id === state.journeyStage ? state.stops : state.journeyRoutes[id] ?? stage.stops)
   : state.stops;
-if (initialStops.length > 1) map.fitBounds(L.latLngBounds(initialStops.map((s) => [s.lat, s.lng])), { padding: [40, 40], animate: false });
+if (initialStops.length > 1) fitMapBounds(L.latLngBounds(initialStops.map((s) => [s.lat, s.lng])), { padding: [40, 40], animate: false });
+mobileMapUi.refresh();
 loadChargers().catch((err) => {
   $('#data-status').textContent = `Couldn't load chargers: ${err.message}`;
 });
