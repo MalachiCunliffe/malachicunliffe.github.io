@@ -1,4 +1,4 @@
-const CACHE_NAME = 'south-island-static-guide-v1';
+const CACHE_NAME = 'south-island-static-guide-v2';
 const BASE = new URL('./', self.location);
 
 function asset(path) {
@@ -31,6 +31,7 @@ const APP_SHELL = [
   'js/daily-chargers.js',
   'js/planner.js',
   'js/offline-guide.js',
+  'js/map-mobile.js',
   'js/daily-guide-data.js',
   'js/trip.js',
   'js/static-data.js',

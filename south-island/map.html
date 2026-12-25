@@ -2,7 +2,7 @@
 <html lang="en-NZ">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>South Island EV Road Trip · charger map</title>
     <link rel="icon" href="assets/charging/chargenet.svg" />
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -16,7 +16,7 @@
           <a class="guide-brand" href="./">South Island trip</a>
           <div class="guide-links">
             <a href="./">Today</a>
-            <a href="#all-days">All days</a>
+            <a href="./#all-days">All days</a>
             <a href="map.html" aria-current="page">Map</a>
             <a href="stays.html">Stays</a>
           </div>
@@ -25,6 +25,10 @@
     </header>
     <div class="map-workspace">
     <aside id="sidebar">
+      <button id="sheet-handle" class="sheet-handle" type="button" aria-expanded="false" aria-controls="sidebar">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <span class="sheet-handle-label">Show trip details</span>
+      </button>
       <header class="app-header">
         <h1>Charger map &amp; planner</h1>
         <div class="data-status">
@@ -240,7 +244,20 @@
 
     <main id="map-wrap">
       <div id="map"></div>
+      <div class="map-toolbar" id="map-toolbar">
+        <button id="map-layers-btn" type="button">Layers</button>
+        <button id="map-fit-btn" type="button">Fit route</button>
+        <button id="map-key-btn" type="button" aria-pressed="false">Key</button>
+      </div>
+      <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">Map key</button>
       <div id="legend" class="legend"></div>
+      <div id="place-card" class="place-card" hidden>
+        <div class="place-card-head">
+          <strong>Place details</strong>
+          <button id="place-card-close" type="button" aria-label="Close place details">Close</button>
+        </div>
+        <div id="place-card-body" class="place-card-body"></div>
+      </div>
       <div id="profile" class="profile" hidden>
         <div class="profile-head">
           <strong>Battery &amp; elevation profile</strong>
