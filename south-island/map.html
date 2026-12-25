@@ -38,17 +38,17 @@
       </header>
 
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="chargers" role="tab">Chargers</button>
-        <button class="tab" data-tab="routes" role="tab">Route overview</button>
+        <button class="tab" data-tab="chargers" role="tab">Chargers</button>
+        <button class="tab active" data-tab="routes" role="tab">Route overview</button>
         <button class="tab" data-tab="trip" role="tab">Trip planner</button>
       </nav>
 
       <fieldset class="map-filters">
         <legend>Map layers</legend>
-        <label><input id="f-show-chargers" type="checkbox" checked /> CCS chargers</label>
-        <label hidden><input id="f-show-accommodation" type="checkbox" /> Accommodation</label>
-        <label><input id="f-show-activities" type="checkbox" checked /> Optional activities</label>
         <label><input id="f-show-journey" type="checkbox" checked /> Journey roads and stops</label>
+        <label><input id="f-show-chargers" type="checkbox" /> CCS chargers</label>
+        <label hidden><input id="f-show-accommodation" type="checkbox" /> Accommodation</label>
+        <label><input id="f-show-activities" type="checkbox" /> Optional activities</label>
         <label class="accommodation-map-stay">Activity day
           <select id="f-activity-day" aria-label="Activity day"></select>
         </label>
@@ -63,7 +63,7 @@
         <p class="small"><strong>Route overview</strong> shows the published December itinerary. Town names and public charger pins are not the same thing. Ferries are gaps between the road sections. A marks an optional activity. Pins are approximate.</p>
       </fieldset>
 
-      <section id="tab-routes" class="tab-panel">
+      <section id="tab-routes" class="tab-panel active">
         <h2>18–30 December trip</h2>
         <p class="small">A quick daily drive and base check. Tap a day to find its overnight on the map. Times exclude ferries, activities, charging, breaks and traffic delays.</p>
         <details open>
@@ -75,7 +75,7 @@
         <p class="small">This is the published itinerary. The roads are precomputed. Ferry crossings are not drawn.</p>
       </section>
 
-      <section id="tab-chargers" class="tab-panel active">
+      <section id="tab-chargers" class="tab-panel">
         <div class="filters">
           <div class="row">
             <label>Area
