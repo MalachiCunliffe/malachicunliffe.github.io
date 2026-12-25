@@ -96,7 +96,7 @@ const SETTING_INPUTS = [
 ];
 
 const STORE = {
-  trip: 'si-public.v1.trip', settings: 'si-public.v1.settings', filters: 'si-public.v1.filters',
+  trip: 'si-public.v1.trip', settings: 'si-public.v1.settings', filters: 'si-public.v2.filters',
   journey: 'si-public.v1.journey', journeyRoutes: 'si-public.v1.journey-routes', journeyStage: 'si-public.v1.journey-stage',
   accommodation: 'si-public.v1.accommodation',
   accommodationApprovals: 'si-public.v1.accommodation-approvals',
@@ -144,9 +144,9 @@ const state = {
   accommodationMarkers: new Map(),
   activityMarkers: new Map(),
   filters: {
-    showChargers: true,
+    showChargers: false,
     showAccommodation: false,
-    showActivities: true,
+    showActivities: false,
     showJourney: true,
     activityDay: 'all',
     accommodationStay: 'all',
@@ -186,9 +186,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 const canvas = L.canvas({ padding: 0.5 });
-const chargerLayer = L.layerGroup().addTo(map);
+const chargerLayer = L.layerGroup();
 const accommodationLayer = L.layerGroup().addTo(map);
-const activityLayer = L.layerGroup().addTo(map);
+const activityLayer = L.layerGroup();
 const journeyLayer = L.layerGroup().addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
 const stopLayer = L.layerGroup().addTo(map);
@@ -312,6 +312,7 @@ function openCharger(c) {
     state.filters.showChargers = true;
     saveFilters();
     renderMapLayers();
+    renderLegend();
   }
   const m = markerFor(c);
   if (!chargerLayer.hasLayer(m)) chargerLayer.addLayer(m);
@@ -360,6 +361,8 @@ function renderMapLayers() {
   $('#f-accommodation-stay').value = f.accommodationStay;
   if (f.showChargers) chargerLayer.addTo(map);
   else chargerLayer.remove();
+  if (f.showActivities) activityLayer.addTo(map);
+  else activityLayer.remove();
   accommodationLayer.clearLayers();
   state.accommodationMarkers.clear();
   const stays = ACCOMMODATION.filter((stay) => f.accommodationStay === 'all' || stay.id === f.accommodationStay);
@@ -424,6 +427,7 @@ function bindMapFilters() {
       state.filters[key] = e.target.checked;
       saveFilters();
       renderMapLayers();
+      renderLegend();
     });
   }
   $('#f-activity-day').addEventListener('change', (e) => {
@@ -443,6 +447,7 @@ function bindMapFilters() {
     state.filters.showJourney = e.target.checked;
     saveFilters();
     refreshJourneyMap();
+    renderLegend();
   });
   $('#fit-journey').addEventListener('click', fitJourney);
   $('#retry-journey').addEventListener('click', refreshJourneyMap);
@@ -504,15 +509,21 @@ function renderChargers() {
 function renderLegend() {
   const present = new Set(state.chargers.map((c) => c.network));
   const nets = Object.keys(NETWORK_COLOURS).filter((n) => present.has(n));
-  $('#legend').innerHTML = `
-    ${nets.map((n) => `<div><span class="swatch" style="background:${colourFor(n)}"></span>${esc(n)}</div>`).join('')}
+  const chargerKey = state.filters.showChargers
+    ? `${nets.map((n) => `<div><span class="swatch" style="background:${colourFor(n)}"></span>${esc(n)}</div>`).join('')}
     <div><span class="swatch" style="background:${OTHER_COLOUR}"></span>Other networks</div>
     <div class="small">Bigger dot = faster charger</div>
-    <div class="small">Red dashed ring = faulty · white = planned</div>
-    <div><span class="activity-key">A</span>Optional activity</div>
-    <div><span class="swatch" style="background:#2563eb"></span>North Island outbound</div>
+    <div class="small">Red dashed ring = faulty · white = planned</div>`
+    : '<div class="small">CCS chargers are hidden. Turn them on in Map layers.</div>';
+  const activityKey = state.filters.showActivities
+    ? '<div><span class="activity-key">A</span>Optional activity</div>'
+    : '';
+  const journeyKey = state.filters.showJourney
+    ? `<div><span class="swatch" style="background:#2563eb"></span>North Island outbound</div>
     <div><span class="swatch" style="background:#7c3aed"></span>South Island road loop</div>
-    <div><span class="swatch" style="background:#0891b2"></span>North Island return</div>`;
+    <div><span class="swatch" style="background:#0891b2"></span>North Island return</div>`
+    : '';
+  $('#legend').innerHTML = `${chargerKey}${activityKey}${journeyKey}`;
 }
 
 function saveFilters() {
@@ -693,6 +704,7 @@ function bindRouteOverview() {
     state.filters.activityDay = 'all';
     saveFilters();
     renderMapLayers();
+    renderLegend();
     mapFocusRevision++;
     map.setView([activity.lat, activity.lng], 13, { reset: true });
     state.activityMarkers.get(index).openPopup();
@@ -714,6 +726,7 @@ async function setRouteOverview(show) {
   if (show && !state.filters.showJourney) {
     state.filters.showJourney = true;
     saveFilters();
+    renderLegend();
   }
   if (show) {
     stopLayer.remove();
@@ -729,7 +742,9 @@ async function setRouteOverview(show) {
 }
 
 function fitJourney() {
-  if (journeyBounds.length) fitMapBounds(L.latLngBounds(journeyBounds), { padding: [40, 40], animate: false });
+  if (!journeyBounds.length) return;
+  map.invalidateSize();
+  fitMapBounds(L.latLngBounds(journeyBounds), { padding: [40, 40], animate: false });
 }
 
 async function refreshJourneyMap() {
@@ -1640,13 +1655,13 @@ bindTripResearch();
 bindStops();
 renderStops();
 renderPlan();
-refreshJourneyMap();
-const initialStops = state.filters.showJourney
-  ? Object.entries(JOURNEY_STAGES).flatMap(([id, stage]) =>
-    id === state.journeyStage ? state.stops : state.journeyRoutes[id] ?? stage.stops)
-  : state.stops;
-if (initialStops.length > 1) fitMapBounds(L.latLngBounds(initialStops.map((s) => [s.lat, s.lng])), { padding: [40, 40], animate: false });
+renderLegend();
+switchTab('routes');
 mobileMapUi.refresh();
+requestAnimationFrame(() => {
+  mobileMapUi.refresh();
+  if (state.showRouteOverview) fitJourney();
+});
 loadChargers().catch((err) => {
   $('#data-status').textContent = `Couldn't load chargers: ${err.message}`;
 });

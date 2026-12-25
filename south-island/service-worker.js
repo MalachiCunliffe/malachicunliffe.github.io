@@ -1,4 +1,4 @@
-const CACHE_NAME = 'south-island-static-guide-v2';
+const CACHE_NAME = 'south-island-static-guide-v3';
 const BASE = new URL('./', self.location);
 
 function asset(path) {
